@@ -38,8 +38,32 @@
       <div class="progress-bar-track">
         <div class="progress-bar-fill" id="today-progress-bar" style="width:0%"></div>
       </div>
-      <div id="backlog-banner" class="backlog-banner hidden"></div>
-      <ul class="checklist" id="checklist"></ul>
+
+      <!-- Sub-tabs -->
+      <div class="sub-tabs">
+        <div class="sub-tab active" id="subtab-todo">To do</div>
+        <div class="sub-tab" id="subtab-completed">Completed</div>
+      </div>
+
+      <!-- To do list -->
+      <div id="todo-panel">
+        <div id="backlog-banner" class="backlog-banner hidden"></div>
+        <ul class="checklist" id="checklist"></ul>
+        <div id="all-done-msg" class="empty-state hidden">
+          <div class="big">All done for today!</div>
+          <div class="small">Use Study More in the web app to add more lectures.</div>
+        </div>
+      </div>
+
+      <!-- Completed list -->
+      <div id="completed-panel" class="hidden">
+        <ul class="checklist" id="completed-checklist"></ul>
+        <div id="no-completed-msg" class="empty-state hidden">
+          <div class="big">Nothing completed yet.</div>
+          <div class="small">Check off lectures in the To do tab.</div>
+        </div>
+      </div>
+
       <div style="margin-top:14px">
         <button id="refresh-btn" class="ghost" style="margin-top:0">↻ Refresh</button>
       </div>

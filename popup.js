@@ -126,15 +126,40 @@ async function writeLectureDone(courseId, sid, lid, done) {
 // TODAY TAB
 // ============================================================
 
-const todayStatusEl   = document.getElementById("today-status");
-const todayEmptyEl    = document.getElementById("today-empty");
-const todayContentEl  = document.getElementById("today-content");
-const todayCourseEl   = document.getElementById("today-course-name");
-const todayProgTextEl = document.getElementById("today-progress-text");
-const todayProgBarEl  = document.getElementById("today-progress-bar");
-const backlogBannerEl = document.getElementById("backlog-banner");
-const checklistEl     = document.getElementById("checklist");
-const refreshBtn      = document.getElementById("refresh-btn");
+const todayStatusEl     = document.getElementById("today-status");
+const todayEmptyEl      = document.getElementById("today-empty");
+const todayContentEl    = document.getElementById("today-content");
+const todayCourseEl     = document.getElementById("today-course-name");
+const todayProgTextEl   = document.getElementById("today-progress-text");
+const todayProgBarEl    = document.getElementById("today-progress-bar");
+const backlogBannerEl   = document.getElementById("backlog-banner");
+const checklistEl       = document.getElementById("checklist");
+const completedListEl   = document.getElementById("completed-checklist");
+const allDoneMsgEl      = document.getElementById("all-done-msg");
+const noCompletedMsgEl  = document.getElementById("no-completed-msg");
+const todoPanelEl       = document.getElementById("todo-panel");
+const completedPanelEl  = document.getElementById("completed-panel");
+const subtabTodo        = document.getElementById("subtab-todo");
+const subtabCompleted   = document.getElementById("subtab-completed");
+const refreshBtn        = document.getElementById("refresh-btn");
+
+// Sub-tab switching
+subtabTodo.addEventListener("click", () => switchSubTab("todo"));
+subtabCompleted.addEventListener("click", () => switchSubTab("completed"));
+
+function switchSubTab(tab) {
+  if (tab === "todo") {
+    subtabTodo.classList.add("active");
+    subtabCompleted.classList.remove("active");
+    todoPanelEl.classList.remove("hidden");
+    completedPanelEl.classList.add("hidden");
+  } else {
+    subtabCompleted.classList.add("active");
+    subtabTodo.classList.remove("active");
+    completedPanelEl.classList.remove("hidden");
+    todoPanelEl.classList.add("hidden");
+  }
+}
 
 refreshBtn.addEventListener("click", loadTodayPlan);
 
@@ -174,17 +199,21 @@ async function loadTodayPlan() {
     return;
   }
 
-  // Build today's lecture list from the snapshot
-  // Snapshot shape: { date, courseId, todayRefs: [{sid, lid, id}] }
-  const todayRefs = snapshot?.todayRefs || [];
+  // Build today's lecture list from snapshot
+  const todayRefs  = snapshot?.todayRefs || [];
   const todayItems = todayRefs
     .map(({ sid, lid, id }) => {
       const lec = course.sections[sid]?.lectures[lid];
-      return lec
-        ? { ...lec, sid, lid, id, section: course.sections[sid].title }
-        : null;
+      return lec ? { ...lec, sid, lid, id, section: course.sections[sid].title } : null;
     })
     .filter(Boolean);
+
+  // Today's date for completionLog filtering
+  const today = new Date().toISOString().slice(0, 10);
+
+  // Split into todo and completed-today
+  const todoItems      = todayItems.filter(l => !l.done);
+  const completedToday = todayItems.filter(l => l.done);
 
   // Render
   todayStatusEl.classList.add("hidden");
@@ -192,76 +221,124 @@ async function loadTodayPlan() {
 
   // Course name
   const name = course.name || "Untitled";
-  todayCourseEl.textContent = name.length > 40 ? name.slice(0, 38) + "…" : name;
+  todayCourseEl.textContent = name.length > 38 ? name.slice(0, 36) + "…" : name;
 
-  // All done
-  const allDone = todayItems.length > 0 && todayItems.every(l => l.done);
-  if (allDone || todayItems.length === 0) {
-    checklistEl.innerHTML = `<li style="padding:20px 0;text-align:center;font-style:italic;color:var(--ink-faint)">
-      ${allDone ? "All done for today 🎉" : "No lectures scheduled yet."}
-    </li>`;
-    todayProgTextEl.textContent = allDone ? `${todayItems.length}/${todayItems.length} · Complete` : "—";
-    todayProgBarEl.style.width  = allDone ? "100%" : "0%";
-    backlogBannerEl.classList.add("hidden");
-    return;
-  }
+  // Update sub-tab labels
+  subtabTodo.textContent      = `To do (${todoItems.length})`;
+  subtabCompleted.textContent = `Completed (${completedToday.length})`;
 
   // Progress
   function refreshProgress() {
-    const total  = todayItems.length;
-    const done   = todayItems.filter(l => l.done).length;
-    const pct    = total ? Math.round(done / total * 100) : 0;
+    const total = todayItems.length;
+    const done  = todayItems.filter(l => l.done).length;
+    const pct   = total ? Math.round(done / total * 100) : 0;
     todayProgTextEl.textContent = `${done}/${total}`;
     todayProgBarEl.style.width  = `${pct}%`;
+    // Update sub-tab counts live
+    const nowTodo      = todayItems.filter(l => !l.done).length;
+    const nowCompleted = todayItems.filter(l => l.done).length;
+    subtabTodo.textContent      = `To do (${nowTodo})`;
+    subtabCompleted.textContent = `Completed (${nowCompleted})`;
   }
   refreshProgress();
   backlogBannerEl.classList.add("hidden");
 
-  // Build checklist
+  // ---- Build To do checklist ----
   checklistEl.innerHTML = "";
-  todayItems.forEach((lec, idx) => {
-    const li   = document.createElement("li");
-    li.className = `checklist-item${lec.done ? " done" : ""}`;
-    const load = lec.load || 2;
+  allDoneMsgEl.classList.add("hidden");
 
-    li.innerHTML = `
-      <div class="check-box${lec.done ? " checked" : ""}"></div>
-      <span class="load-badge load-${load}">L${load}</span>
-      <div class="lec-info">
-        <div class="lec-title${lec.done ? " done" : ""}">${escHtml(lec.title)}</div>
-        <div class="lec-section">${escHtml(lec.section || "")}</div>
-      </div>
-      <div class="lec-duration">${fmtMin(lec.duration)}</div>
-    `;
-
-    li.addEventListener("click", async () => {
-      const newDone = !lec.done;
-      // Optimistic update
-      lec.done = newDone;
-      todayItems[idx].done = newDone;
-      li.classList.toggle("done", newDone);
-      li.querySelector(".check-box").classList.toggle("checked", newDone);
-      li.querySelector(".lec-title").classList.toggle("done", newDone);
-      refreshProgress();
-
-      // Write back
-      const ok = await writeLectureDone(course.id, lec.sid, lec.lid, newDone);
-      if (!ok) {
-        // Revert
-        lec.done = !newDone;
-        todayItems[idx].done = !newDone;
-        li.classList.toggle("done", !newDone);
-        li.querySelector(".check-box").classList.toggle("checked", !newDone);
-        li.querySelector(".lec-title").classList.toggle("done", !newDone);
-        refreshProgress();
-        showStatus(todayStatusEl, "Couldn't sync. Is the web app tab open?", "warn");
-        todayStatusEl.classList.remove("hidden");
-        setTimeout(() => todayStatusEl.classList.add("hidden"), 3000);
-      }
+  if (todoItems.length === 0) {
+    allDoneMsgEl.classList.remove("hidden");
+  } else {
+    todoItems.forEach((lec, idx) => {
+      checklistEl.appendChild(buildLecItem(lec, idx, course, todayItems, refreshProgress, true));
     });
+  }
 
-    checklistEl.appendChild(li);
+  // ---- Build Completed checklist ----
+  completedListEl.innerHTML = "";
+  noCompletedMsgEl.classList.add("hidden");
+
+  if (completedToday.length === 0) {
+    noCompletedMsgEl.classList.remove("hidden");
+  } else {
+    completedToday.forEach((lec, idx) => {
+      completedListEl.appendChild(buildLecItem(lec, idx, course, todayItems, refreshProgress, false));
+    });
+  }
+}
+
+// Build a single checklist <li> item
+function buildLecItem(lec, idx, course, todayItems, refreshProgress, isTodo) {
+  const li   = document.createElement("li");
+  li.className = `checklist-item${lec.done ? " done" : ""}`;
+  const load = lec.load || 2;
+
+  li.innerHTML = `
+    <div class="check-box${lec.done ? " checked" : ""}"></div>
+    <span class="load-badge load-${load}">L${load}</span>
+    <div class="lec-info">
+      <div class="lec-title${lec.done ? " done" : ""}">${escHtml(lec.title)}</div>
+      <div class="lec-section">${escHtml(lec.section || "")}</div>
+    </div>
+    <div class="lec-duration">${fmtMin(lec.duration)}</div>
+  `;
+
+  li.addEventListener("click", async () => {
+    const newDone = !lec.done;
+
+    // Optimistic update on this item
+    lec.done = newDone;
+    li.classList.toggle("done", newDone);
+    li.querySelector(".check-box").classList.toggle("checked", newDone);
+    li.querySelector(".lec-title").classList.toggle("done", newDone);
+    refreshProgress();
+
+    // Rebuild both lists to move item between tabs
+    rebuildLists(todayItems, course, refreshProgress);
+
+    // Write back to web app
+    const ok = await writeLectureDone(course.id, lec.sid, lec.lid, newDone);
+    if (!ok) {
+      // Revert
+      lec.done = !newDone;
+      refreshProgress();
+      rebuildLists(todayItems, course, refreshProgress);
+      showStatus(todayStatusEl, "Couldn't sync. Is the web app tab open?", "warn");
+      todayStatusEl.classList.remove("hidden");
+      setTimeout(() => todayStatusEl.classList.add("hidden"), 3000);
+    }
   });
+
+  return li;
+}
+
+// Rebuild both todo and completed lists after a toggle
+function rebuildLists(todayItems, course, refreshProgress) {
+  const todoItems      = todayItems.filter(l => !l.done);
+  const completedItems = todayItems.filter(l => l.done);
+
+  // Todo
+  checklistEl.innerHTML = "";
+  if (todoItems.length === 0) {
+    allDoneMsgEl.classList.remove("hidden");
+  } else {
+    allDoneMsgEl.classList.add("hidden");
+    todoItems.forEach((lec, idx) => {
+      checklistEl.appendChild(buildLecItem(lec, idx, course, todayItems, refreshProgress, true));
+    });
+  }
+
+  // Completed
+  completedListEl.innerHTML = "";
+  if (completedItems.length === 0) {
+    noCompletedMsgEl.classList.remove("hidden");
+  } else {
+    noCompletedMsgEl.classList.add("hidden");
+    completedItems.forEach((lec, idx) => {
+      completedListEl.appendChild(buildLecItem(lec, idx, course, todayItems, refreshProgress, false));
+    });
+  }
 }
 
 // ============================================================

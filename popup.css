@@ -1,30 +1,38 @@
 :root {
-  --paper:  #f4ede0;
-  --ink:    #1a1612;
-  --ink-soft:  #4a3f32;
+  --paper: #f4ede0;
+  --ink: #1a1612;
+  --ink-soft: #4a3f32;
   --ink-faint: #8a7b66;
   --accent: #c1440e;
-  --ok:     #556b2f;
-  --line:   #c9bda5;
-  --load1:  #e8e4d8;
-  --load2:  #e6d9b8;
-  --load3:  #e8a07a;
-  --load4:  #c1440e;
+  --ok: #556b2f;
+  --line: #c9bda5;
+  --load1: #e8e4d8;
+  --load2: #e6d9b8;
+  --load3: #e8a07a;
+  --load4: #c1440e;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-html, body {
+html,
+body {
   width: 400px;
   min-height: 480px;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: var(--paper);
   color: var(--ink);
   font-size: 13px;
+  scrollbar-gutter: stable;
 }
 
 /* ---- Typography helpers ---- */
-.mono { font-family: "JetBrains Mono", "Menlo", monospace; }
+.mono {
+  font-family: "JetBrains Mono", "Menlo", monospace;
+}
 
 /* ---- Header ---- */
 header {
@@ -52,7 +60,9 @@ h1 {
 }
 
 /* ---- Tabs ---- */
-.tabs { display: flex; }
+.tabs {
+  display: flex;
+}
 .tab {
   flex: 1;
   padding: 8px 0;
@@ -67,26 +77,45 @@ h1 {
   transition: all 0.15s;
   user-select: none;
 }
-.tab:hover  { color: var(--ink); }
-.tab.active { color: var(--ink); border-bottom-color: var(--accent); }
+.tab:hover {
+  color: var(--ink);
+}
+.tab.active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
 
 /* ---- Panels ---- */
-.panel        { display: none; padding: 14px 16px; }
-.panel.active { display: block; }
+.panel {
+  display: none;
+  padding: 14px 16px;
+}
+.panel.active {
+  display: block;
+}
 
 /* ---- Status box ---- */
 .status {
   padding: 9px 12px;
   border: 1px solid var(--line);
-  background: rgba(255,255,255,0.3);
+  background: rgba(255, 255, 255, 0.3);
   font-size: 12px;
   line-height: 1.5;
   margin-bottom: 12px;
   min-height: 36px;
 }
-.status.ok   { border-color: var(--ok);    color: var(--ok); }
-.status.err  { border-color: var(--accent); color: var(--accent); }
-.status.warn { border-color: #b8860b;      color: #8b6508; }
+.status.ok {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.status.err {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.status.warn {
+  border-color: #b8860b;
+  color: #8b6508;
+}
 
 /* ---- Buttons ---- */
 button {
@@ -103,20 +132,28 @@ button {
   font-weight: 600;
   transition: background 0.12s;
 }
-button:hover:not(:disabled) { background: var(--accent); }
-button:disabled { opacity: 0.4; cursor: not-allowed; }
+button:hover:not(:disabled) {
+  background: var(--accent);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 button.ghost {
   background: transparent;
   color: var(--ink);
   border: 1.5px solid var(--ink);
   margin-top: 8px;
 }
-button.ghost:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+button.ghost:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
 
 /* ---- Course info card ---- */
 .course-card {
   padding: 10px 12px;
-  background: rgba(26,22,18,0.05);
+  background: rgba(26, 22, 18, 0.05);
   border-left: 3px solid var(--ink);
   margin-bottom: 12px;
   font-size: 12px;
@@ -177,8 +214,39 @@ button.ghost:hover:not(:disabled) { background: var(--ink); color: var(--paper);
   transition: width 0.4s ease;
 }
 
+/* ---- Today sub-tabs ---- */
+.sub-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.sub-tab {
+  flex: 1;
+  padding: 6px 0;
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  color: var(--ink-faint);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+  user-select: none;
+}
+.sub-tab:hover {
+  color: var(--ink);
+}
+.sub-tab.active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
 /* ---- Checklist ---- */
-.checklist { list-style: none; }
+.checklist {
+  list-style: none;
+}
 .checklist-item {
   display: flex;
   align-items: flex-start;
@@ -188,10 +256,18 @@ button.ghost:hover:not(:disabled) { background: var(--ink); color: var(--paper);
   cursor: pointer;
   transition: opacity 0.15s;
 }
-.checklist-item:last-child  { border-bottom: none; }
-.checklist-item.done        { opacity: 0.45; }
-.checklist-item:hover       { opacity: 0.75; }
-.checklist-item.done:hover  { opacity: 0.55; }
+.checklist-item:last-child {
+  border-bottom: none;
+}
+.checklist-item.done {
+  opacity: 0.45;
+}
+.checklist-item:hover {
+  opacity: 0.75;
+}
+.checklist-item.done:hover {
+  opacity: 0.55;
+}
 
 .check-box {
   width: 16px;
@@ -205,7 +281,9 @@ button.ghost:hover:not(:disabled) { background: var(--ink); color: var(--paper);
   margin-top: 1px;
   flex-shrink: 0;
 }
-.check-box.checked { background: var(--ink); }
+.check-box.checked {
+  background: var(--ink);
+}
 .check-box.checked::after {
   content: "✓";
   color: var(--paper);
@@ -224,12 +302,27 @@ button.ghost:hover:not(:disabled) { background: var(--ink); color: var(--paper);
   flex-shrink: 0;
   margin-top: 1px;
 }
-.load-1 { background: var(--load1); color: var(--ink); }
-.load-2 { background: var(--load2); color: var(--ink); }
-.load-3 { background: var(--load3); color: var(--ink); }
-.load-4 { background: var(--load4); color: var(--paper); }
+.load-1 {
+  background: var(--load1);
+  color: var(--ink);
+}
+.load-2 {
+  background: var(--load2);
+  color: var(--ink);
+}
+.load-3 {
+  background: var(--load3);
+  color: var(--ink);
+}
+.load-4 {
+  background: var(--load4);
+  color: var(--paper);
+}
 
-.lec-info  { flex: 1; min-width: 0; }
+.lec-info {
+  flex: 1;
+  min-width: 0;
+}
 .lec-title {
   font-size: 12px;
   font-weight: 500;
@@ -238,7 +331,9 @@ button.ghost:hover:not(:disabled) { background: var(--ink); color: var(--paper);
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.lec-title.done { text-decoration: line-through; }
+.lec-title.done {
+  text-decoration: line-through;
+}
 .lec-section {
   font-family: "JetBrains Mono", monospace;
   font-size: 9px;
@@ -264,14 +359,23 @@ button.ghost:hover:not(:disabled) { background: var(--ink); color: var(--paper);
   padding: 32px 16px;
   color: var(--ink-soft);
 }
-.empty-state .big   { font-family: Georgia, serif; font-size: 15px; font-style: italic; margin-bottom: 8px; }
-.empty-state .small { font-size: 11px; line-height: 1.6; color: var(--ink-faint); }
+.empty-state .big {
+  font-family: Georgia, serif;
+  font-size: 15px;
+  font-style: italic;
+  margin-bottom: 8px;
+}
+.empty-state .small {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--ink-faint);
+}
 
 /* ---- Backlog banner ---- */
 .backlog-banner {
   padding: 8px 10px;
   border: 1.5px solid var(--accent);
-  background: rgba(193,68,14,0.06);
+  background: rgba(193, 68, 14, 0.06);
   margin-bottom: 12px;
   font-size: 11px;
   color: var(--accent);
@@ -286,15 +390,18 @@ button.ghost:hover:not(:disabled) { background: var(--ink); color: var(--paper);
   line-height: 1.5;
   padding: 8px 10px;
   border-left: 2px solid var(--accent);
-  background: rgba(193,68,14,0.05);
+  background: rgba(193, 68, 14, 0.05);
 }
 
 /* ---- Misc ---- */
-.hidden { display: none !important; }
+.hidden {
+  display: none !important;
+}
 
 .spinner {
   display: inline-block;
-  width: 10px; height: 10px;
+  width: 10px;
+  height: 10px;
   border: 1.5px solid var(--ink-faint);
   border-top-color: var(--accent);
   border-radius: 50%;
@@ -302,7 +409,11 @@ button.ghost:hover:not(:disabled) { background: var(--ink); color: var(--paper);
   margin-right: 6px;
   vertical-align: -1px;
 }
-@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
 
 /* ---- Footer ---- */
 footer {
