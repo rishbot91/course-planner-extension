@@ -1,98 +1,105 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <link rel="stylesheet" href="popup.css" />
-</head>
-<body>
-
-  <header>
-    <div class="header-top">
-      <h1>Course Log</h1>
-      <span class="version">v1.0</span>
-    </div>
-    <div class="tabs">
-      <div class="tab active" data-tab="today">Today</div>
-      <div class="tab" data-tab="sync">Sync</div>
-    </div>
-  </header>
-
-  <!-- TODAY PANEL -->
-  <div class="panel active" id="panel-today">
-
-    <div id="today-status" class="status hidden"></div>
-
-    <div id="today-empty" class="empty-state hidden">
-      <div class="big">No plan loaded yet.</div>
-      <div class="small">
-        Open <strong>courselog.vercel.app</strong>, import a course, and come back here.
-        The extension reads your today plan directly from the app.
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div class="header-top">
+        <h1>Course Log</h1>
+        <span class="version">v1.0</span>
       </div>
-    </div>
-
-    <div id="today-content" class="hidden">
-      <div class="today-header">
-        <span class="today-title" id="today-course-name"></span>
-        <span class="today-meta" id="today-progress-text"></span>
+      <div class="tabs">
+        <div class="tab active" data-tab="today">Today</div>
+        <div class="tab" data-tab="sync">Sync</div>
       </div>
-      <div class="progress-bar-track">
-        <div class="progress-bar-fill" id="today-progress-bar" style="width:0%"></div>
-      </div>
+    </header>
 
-      <!-- Sub-tabs -->
-      <div class="sub-tabs">
-        <div class="sub-tab active" id="subtab-todo">To do</div>
-        <div class="sub-tab" id="subtab-completed">Completed</div>
-      </div>
+    <!-- TODAY PANEL -->
+    <div class="panel active" id="panel-today">
+      <div id="today-status" class="status hidden"></div>
 
-      <!-- To do list -->
-      <div id="todo-panel">
-        <div id="backlog-banner" class="backlog-banner hidden"></div>
-        <ul class="checklist" id="checklist"></ul>
-        <div id="all-done-msg" class="empty-state hidden">
-          <div class="big">All done for today!</div>
-          <div class="small">Use Study More in the web app to add more lectures.</div>
+      <div id="today-empty" class="empty-state hidden">
+        <div class="big">No plan loaded yet.</div>
+        <div class="small">
+          Open <strong>courselog.vercel.app</strong>, import a course, and come
+          back here. The extension reads your today plan directly from the app.
         </div>
       </div>
 
-      <!-- Completed list -->
-      <div id="completed-panel" class="hidden">
-        <ul class="checklist" id="completed-checklist"></ul>
-        <div id="no-completed-msg" class="empty-state hidden">
-          <div class="big">Nothing completed yet.</div>
-          <div class="small">Check off lectures in the To do tab.</div>
+      <div id="today-content" class="hidden">
+        <div class="today-header">
+          <span class="today-title" id="today-course-name"></span>
+          <span class="today-meta" id="today-progress-text"></span>
+        </div>
+        <div class="progress-bar-track">
+          <div
+            class="progress-bar-fill"
+            id="today-progress-bar"
+            style="width: 0%"
+          ></div>
+        </div>
+
+        <!-- Sub-tabs -->
+        <div class="sub-tabs">
+          <div class="sub-tab active" id="subtab-todo">To do</div>
+          <div class="sub-tab" id="subtab-completed">Completed</div>
+        </div>
+
+        <!-- To do list -->
+        <div id="todo-panel">
+          <div id="backlog-banner" class="backlog-banner hidden"></div>
+          <ul class="checklist" id="checklist"></ul>
+          <div id="all-done-msg" class="empty-state hidden">
+            <div class="big">All done for today!</div>
+            <div class="small">Great work. Want to keep going?</div>
+            <button id="study-more-btn" style="margin-top: 14px">
+              Study more (+1 hr) →
+            </button>
+          </div>
+        </div>
+
+        <!-- Completed list -->
+        <div id="completed-panel" class="hidden">
+          <ul class="checklist" id="completed-checklist"></ul>
+          <div id="no-completed-msg" class="empty-state hidden">
+            <div class="big">Nothing completed yet.</div>
+            <div class="small">Check off lectures in the To do tab.</div>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px">
+          <button id="refresh-btn" class="ghost" style="margin-top: 0">
+            ↻ Refresh
+          </button>
         </div>
       </div>
+    </div>
 
-      <div style="margin-top:14px">
-        <button id="refresh-btn" class="ghost" style="margin-top:0">↻ Refresh</button>
+    <!-- SYNC PANEL -->
+    <div class="panel" id="panel-sync">
+      <div id="sync-status" class="status">Checking current tab…</div>
+
+      <div id="course-info" class="course-card hidden">
+        <div class="card-label">Detected course</div>
+        <div class="card-name" id="course-name">—</div>
+        <div class="card-stats" id="course-stats"></div>
+      </div>
+
+      <button id="fetch-btn" disabled>Fetch curriculum</button>
+      <button id="copy-btn" class="ghost hidden">
+        ⟶ Copy JSON for web app
+      </button>
+
+      <div id="sync-help" class="sync-help hidden">
+        <b>Next:</b> switch to <strong>courselog.vercel.app</strong> →
+        <b>+ Add</b> → <b>Import JSON</b>.
       </div>
     </div>
 
-  </div>
+    <footer>course log · udemy sync · v1.0</footer>
 
-  <!-- SYNC PANEL -->
-  <div class="panel" id="panel-sync">
-
-    <div id="sync-status" class="status">Checking current tab…</div>
-
-    <div id="course-info" class="course-card hidden">
-      <div class="card-label">Detected course</div>
-      <div class="card-name" id="course-name">—</div>
-      <div class="card-stats" id="course-stats"></div>
-    </div>
-
-    <button id="fetch-btn" disabled>Fetch curriculum</button>
-    <button id="copy-btn" class="ghost hidden">⟶ Copy JSON for web app</button>
-
-    <div id="sync-help" class="sync-help hidden">
-      <b>Next:</b> switch to <strong>courselog.vercel.app</strong> → <b>+ Add</b> → <b>Import JSON</b>.
-    </div>
-
-  </div>
-
-  <footer>course log · udemy sync · v1.0</footer>
-
-  <script src="popup.js"></script>
-</body>
+    <script src="popup.js"></script>
+  </body>
 </html>
