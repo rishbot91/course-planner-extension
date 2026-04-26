@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Course Log",
+  "version": "1.0.0",
+  "description": "Today's study checklist + Udemy curriculum sync for Course Log.",
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16":  "icon.png",
+      "48":  "icon.png",
+      "128": "icon.png"
+    }
+  },
+
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs",
+    "clipboardWrite"
+  ],
+
+  "host_permissions": [
+    "https://www.udemy.com/*",
+    "https://courselog.vercel.app/*",
+    "http://localhost:3000/*",
+    "http://localhost:5173/*"
+  ],
+
+  "icons": {
+    "16":  "icon.png",
+    "48":  "icon.png",
+    "128": "icon.png"
+  }
+}
